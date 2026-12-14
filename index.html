@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Forex Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#0b1220;color:#f1f5f9;
+  font-family:Arial,sans-serif;padding:24px 14px;
+}
+.container{max-width:480px;margin:25px auto}
+.header{margin-bottom:24px}
+.header h1{font-size:27px;margin:0 0 8px}
+.header p{color:#94a3b8;margin:0;font-size:14px}
+.card{
+  background:#151f30;border:1px solid #273449;
+  border-radius:18px;padding:22px;margin-bottom:15px;
+}
+label{display:block;color:#aebbd0;font-size:13px;margin-bottom:8px}
+input{
+  width:100%;padding:14px;border-radius:10px;
+  border:1px solid #35445b;background:#0d1727;
+  color:white;font-size:18px;outline:none;margin-bottom:18px;
+}
+input:focus{border-color:#60a5fa}
+.toggle{display:flex;gap:8px;margin-bottom:20px}
+.toggle button{
+  flex:1;padding:13px 8px;border-radius:10px;
+  border:1px solid #35445b;background:#0d1727;
+  color:#cbd5e1;font-size:14px;cursor:pointer;
+}
+.toggle button.active{
+  background:#1d4ed8;border-color:#3b82f6;color:white;
+}
+.line{
+  display:flex;justify-content:space-between;gap:10px;
+  padding:11px 0;font-size:14px;
+}
+.line span{color:#aebbd0}
+.line strong{font-weight:600}
+hr{border:0;border-top:1px solid #35445b;margin:12px 0}
+.result{
+  background:#102e2a;border:1px solid #176b52;
+  border-radius:14px;padding:18px;margin-top:15px;
+}
+.result small{color:#86cbb0}
+.total{font-size:30px;font-weight:750;color:#4ade80;margin-top:9px}
+button.action{
+  width:100%;padding:14px;border:0;border-radius:10px;
+  background:#2563eb;color:white;font-size:15px;
+  font-weight:600;cursor:pointer;margin-top:12px;
+}
+button.reset{background:#29364a}
+.note{font-size:11px;line-height:1.6;color:#8493a8;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>💱 Forex Calculator</h1>
+    <p>USD to INR · GST · TCS</p>
+  </div>
+
+  <div class="card">
+    <label for="usd">USD Amount ($)</label>
+    <input id="usd" type="number" min="0" step="any" value="200">
+
+    <label for="rate">Exchange Rate (₹)</label>
+    <input id="rate" type="number" min="0" step="any" value="93.75">
+
+    <label>TCS Calculation</label>
+    <div class="toggle">
+      <button id="withTcs" class="active" onclick="setMode(true)">With TCS (20%)</button>
+      <button id="withoutTcs" onclick="setMode(false)">Without TCS</button>
+    </div>
+
+    <div class="line">
+      <span>USD converted to INR</span>
+      <strong id="base">₹18,750.00</strong>
+    </div>
+    <div class="line">
+      <span>GST</span>
+      <strong id="gst">₹45.00</strong>
+    </div>
+    <div class="line">
+      <span>Amount + GST</span>
+      <strong id="subtotal">₹18,795.00</strong>
+    </div>
+    <div class="line">
+      <span>TCS (20%)</span>
+      <strong id="tcs">₹3,759.00</strong>
+    </div>
+
+    <hr>
+    <div class="result">
+      <small>FINAL PAYABLE AMOUNT</small>
+      <div class="total" id="total">₹22,554.00</div>
+      <small id="modeLabel">Including GST + TCS</small>
+    </div>
+
+    <button class="action" onclick="copyResult()">📋 Copy Calculation</button>
+    <button class="action reset" onclick="resetCalc()">↻ Reset Calculator</button>
+    <p class="note">
+      GST: 0.18% on the first ₹1,00,000 and 0.09% on
+      the remaining amount, with a minimum GST of ₹45.
+      TCS: 20% on the amount including GST when enabled.
+      Rates follow your selected calculation method.
+    </p>
+  </div>
+</div>
+
+<script>
+let useTcs = true;
+
+const $ = id => document.getElementById(id);
+const fmt = n => "₹" + n.toLocaleString("en-IN", {
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+});
+
+function setMode(enabled){
+  useTcs = enabled;
+  $("withTcs").classList.toggle("active",enabled);
+  $("withoutTcs").classList.toggle("active",!enabled);
+  calculate();
+}
+
+function calculate(){
+  const usd = Math.max(0,Number($("usd").value)||0);
+  const rate = Math.max(0,Number($("rate").value)||0);
+  const base = usd * rate;
+
+  const gstCalc = base <= 100000
+    ? base * 0.0018
+    : 180 + (base - 100000) * 0.0009;
+
+  const gst = Math.max(45,gstCalc);
+  const subtotal = base + gst;
+  const tcs = useTcs ? subtotal * 0.20 : 0;
+  const total = subtotal + tcs;
+
+  $("base").textContent = fmt(base);
+  $("gst").textContent = fmt(gst);
+  $("subtotal").textContent = fmt(subtotal);
+  $("tcs").textContent = fmt(tcs);
+  $("total").textContent = fmt(total);
+  $("modeLabel").textContent =
+    useTcs ? "Including GST + TCS" : "Including GST · No TCS";
+}
+
+function resetCalc(){
+  $("usd").value = 200;
+  $("rate").value = 93.75;
+  setMode(true);
+}
+
+function copyResult(){
+  const text = [
+    "Forex Calculation",
+    "USD: $" + $("usd").value,
+    "Rate: ₹" + $("rate").value,
+    "Base: " + $("base").textContent,
+    "GST: " + $("gst").textContent,
+    "TCS: " + $("tcs").textContent,
+    "Final: " + $("total").textContent
+  ].join("\n");
+
+  navigator.clipboard.writeText(text)
+    .then(()=>alert("Calculation copied!"))
+    .catch(()=>alert("Copy unavailable. Please copy manually."));
+}
+
+$("usd").addEventListener("input",calculate);
+$("rate").addEventListener("input",calculate);
+calculate();
+</script>
+</body>
+</html>
