@@ -96,7 +96,6 @@ input:focus{border-color:#60a5fa}
 }
 
 .line span{color:#aebbd0}
-
 .line strong{font-weight:600}
 
 hr{
@@ -137,7 +136,6 @@ button.action{
 }
 
 button.reset{background:#29364a}
-
 button:active{opacity:.8}
 
 .note{
@@ -161,42 +159,43 @@ button:active{opacity:.8}
   <div class="card">
 
     <label for="amount">Currency Amount</label>
-    <input
-      id="amount"
-      type="number"
-      min="0"
-      step="any"
-      value="0"
-      placeholder="Enter amount"
-    >
+    <input id="amount" type="number" min="0"
+      step="any" value="0" placeholder="Enter amount">
 
     <label for="rate">Exchange Rate (₹)</label>
-    <input
-      id="rate"
-      type="number"
-      min="0"
-      step="any"
-      value="0"
-      placeholder="Enter exchange rate"
-    >
+    <input id="rate" type="number" min="0"
+      step="any" value="0" placeholder="Enter exchange rate">
 
-    <label>TCS Calculation</label>
+    <label>Transaction Type</label>
 
     <div class="toggle">
-      <button
-        id="withTcs"
-        onclick="setMode(true)"
-      >
-        With TCS (20%)
+      <button id="saleBtn" class="active"
+        onclick="setType('sale')">
+        Sale
       </button>
 
-      <button
-        id="withoutTcs"
-        class="active"
-        onclick="setMode(false)"
-      >
-        Without TCS
+      <button id="purchaseBtn"
+        onclick="setType('purchase')">
+        Purchase
       </button>
+    </div>
+
+    <div id="tcsSection">
+
+      <label>TCS Calculation</label>
+
+      <div class="toggle">
+        <button id="withTcs"
+          onclick="setTcs(true)">
+          With TCS (20%)
+        </button>
+
+        <button id="withoutTcs" class="active"
+          onclick="setTcs(false)">
+          Without TCS
+        </button>
+      </div>
+
     </div>
 
     <div class="line">
@@ -210,11 +209,11 @@ button:active{opacity:.8}
     </div>
 
     <div class="line">
-      <span>Amount + GST</span>
+      <span id="subtotalLabel">Amount + GST</span>
       <strong id="subtotal">₹45.00</strong>
     </div>
 
-    <div class="line">
+    <div class="line" id="tcsRow">
       <span>TCS (20%)</span>
       <strong id="tcs">₹0.00</strong>
     </div>
@@ -222,26 +221,20 @@ button:active{opacity:.8}
     <hr>
 
     <div class="result">
-      <small>FINAL PAYABLE AMOUNT</small>
+      <small id="resultHeading">FINAL PAYABLE AMOUNT</small>
 
-      <div class="total" id="total">₹45.00</div>
+      <div class="total" id="total">₹45</div>
 
       <small id="modeLabel">
         Including GST · No TCS
       </small>
     </div>
 
-    <button
-      class="action"
-      onclick="copyResult()"
-    >
+    <button class="action" onclick="copyResult()">
       📋 Copy Calculation
     </button>
 
-    <button
-      class="action reset"
-      onclick="resetCalc()"
-    >
+    <button class="action reset" onclick="resetCalc()">
       ↻ Reset Calculator
     </button>
 
@@ -250,8 +243,12 @@ button:active{opacity:.8}
       0.09% on the remaining amount, with
       minimum GST of ₹45.
 
-      TCS: 20% on the amount including GST
-      when enabled.
+      Sale: GST is added. TCS is 20% on
+      amount including GST when enabled.
+
+      Purchase: GST is deducted. No TCS.
+
+      Final amount is rounded to the nearest rupee.
     </p>
 
   </div>
@@ -260,6 +257,7 @@ button:active{opacity:.8}
 <script>
 
 let useTcs = false;
+let transactionType = "sale";
 
 const $ = id => document.getElementById(id);
 
@@ -269,7 +267,41 @@ const fmt = n =>
     maximumFractionDigits:2
   });
 
-function setMode(enabled){
+const fmtFinal = n =>
+  "₹" + n.toLocaleString("en-IN", {
+    maximumFractionDigits:0
+  });
+
+function setType(type){
+
+  transactionType = type;
+
+  $("saleBtn").classList.toggle(
+    "active", type === "sale"
+  );
+
+  $("purchaseBtn").classList.toggle(
+    "active", type === "purchase"
+  );
+
+  const isSale = type === "sale";
+
+  $("tcsSection").style.display =
+    isSale ? "block" : "none";
+
+  $("tcsRow").style.display =
+    isSale ? "flex" : "none";
+
+  $("subtotalLabel").textContent =
+    isSale ? "Amount + GST" : "Amount - GST";
+
+  $("resultHeading").textContent =
+    isSale ? "FINAL PAYABLE AMOUNT" : "FINAL RECEIVABLE AMOUNT";
+
+  calculate();
+}
+
+function setTcs(enabled){
 
   useTcs = enabled;
 
@@ -287,13 +319,11 @@ function setMode(enabled){
 function calculate(){
 
   const amount = Math.max(
-    0,
-    Number($("amount").value) || 0
+    0, Number($("amount").value) || 0
   );
 
   const rate = Math.max(
-    0,
-    Number($("rate").value) || 0
+    0, Number($("rate").value) || 0
   );
 
   const base = amount * rate;
@@ -304,23 +334,32 @@ function calculate(){
 
   const gst = Math.max(45, gstCalc);
 
-  const subtotal = base + gst;
+  const isSale = transactionType === "sale";
 
-  const tcs = useTcs
+  const subtotal = isSale
+    ? base + gst
+    : base - gst;
+
+  const tcs = isSale && useTcs
     ? subtotal * 0.20
     : 0;
 
-  const total = subtotal + tcs;
+  const exactTotal = subtotal + tcs;
+
+  // Round final amount to nearest rupee
+  const total = Math.round(exactTotal);
 
   $("base").textContent = fmt(base);
   $("gst").textContent = fmt(gst);
   $("subtotal").textContent = fmt(subtotal);
   $("tcs").textContent = fmt(tcs);
-  $("total").textContent = fmt(total);
+  $("total").textContent = fmtFinal(total);
 
-  $("modeLabel").textContent = useTcs
-    ? "Including GST + TCS"
-    : "Including GST · No TCS";
+  $("modeLabel").textContent = isSale
+    ? (useTcs
+      ? "Including GST + TCS"
+      : "Including GST · No TCS")
+    : "GST deducted · No TCS";
 }
 
 function resetCalc(){
@@ -328,19 +367,26 @@ function resetCalc(){
   $("amount").value = 0;
   $("rate").value = 0;
 
-  setMode(false);
+  useTcs = false;
+
+  $("withTcs").classList.remove("active");
+  $("withoutTcs").classList.add("active");
+
+  setType("sale");
 }
 
 function copyResult(){
 
   const text = [
     "Forex Calculation",
+    "Transaction: " + transactionType.toUpperCase(),
     "Currency Amount: " + $("amount").value,
     "Exchange Rate: ₹" + $("rate").value,
     "Base: " + $("base").textContent,
     "GST: " + $("gst").textContent,
-    "TCS: " + $("tcs").textContent,
-    "Final Payable: " + $("total").textContent
+    "TCS: " + (transactionType === "sale"
+      ? $("tcs").textContent : "Not Applicable"),
+    "Final Amount: " + $("total").textContent
   ].join("\n");
 
   if(navigator.clipboard && window.isSecureContext){
@@ -356,13 +402,8 @@ function copyResult(){
   }
 }
 
-$("amount").addEventListener(
-  "input", calculate
-);
-
-$("rate").addEventListener(
-  "input", calculate
-);
+$("amount").addEventListener("input", calculate);
+$("rate").addEventListener("input", calculate);
 
 calculate();
 
