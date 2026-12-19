@@ -1,413 +1,209 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>Forex Calculator</title>
-
+<meta name="theme-color" content="#0b1220">
+<title>Shubhlakshmi | Forex Calculator</title>
 <style>
 *{box-sizing:border-box}
-
+:root{color-scheme:dark}
 body{
-  margin:0;
-  background:#0b1220;
-  color:#f1f5f9;
-  font-family:Arial,sans-serif;
-  padding:24px 14px;
+  margin:0; min-height:100vh; padding:30px 16px 48px;
+  background:radial-gradient(ellipse at 50% 0%,#172b45 0%,#0b1220 48%);
+  color:#f1f5f9; font-family:Arial,Helvetica,sans-serif;
 }
-
-.container{
-  max-width:480px;
-  margin:25px auto;
+.container{max-width:540px;margin:0 auto}
+.brand{display:flex;justify-content:center;margin:0 auto 22px}
+.brand img{
+  display:block;width:min(100%,390px);height:112px;object-fit:contain;
+  background:#fff;border-radius:14px;padding:8px 14px;
 }
-
-.header{margin-bottom:24px}
-
-.header h1{
-  font-size:27px;
-  margin:0 0 8px;
-}
-
-.header p{
-  color:#94a3b8;
-  margin:0;
-  font-size:14px;
-}
-
+.header{text-align:center;margin-bottom:22px}
+.header h1{font-size:28px;letter-spacing:-.6px;margin:0 0 7px}
+.header p{color:#9aabc1;margin:0;font-size:14px}
 .card{
-  background:#151f30;
-  border:1px solid #273449;
-  border-radius:18px;
-  padding:22px;
+  background:linear-gradient(155deg,#18263a,#121d2e);
+  border:1px solid #2b3c54;border-radius:20px;padding:24px;
+  box-shadow:0 22px 60px #0006;
 }
-
-label{
-  display:block;
-  color:#aebbd0;
-  font-size:13px;
-  margin-bottom:8px;
-}
-
+label{display:block;color:#b5c2d4;font-size:13px;margin:0 0 8px}
 input{
-  width:100%;
-  padding:14px;
-  border-radius:10px;
-  border:1px solid #35445b;
-  background:#0d1727;
-  color:white;
-  font-size:18px;
-  outline:none;
-  margin-bottom:18px;
+  width:100%;padding:14px 15px;border-radius:11px;border:1px solid #3a4b63;
+  background:#0c1727;color:#fff;font-size:18px;outline:none;margin:0 0 19px;
 }
-
-input:focus{border-color:#60a5fa}
-
-.toggle{
-  display:flex;
-  gap:8px;
-  margin-bottom:20px;
-}
-
+input:focus{border-color:#e5a91b;box-shadow:0 0 0 3px #e5a91b22}
+.toggle{display:flex;gap:9px;margin:0 0 20px}
 .toggle button{
-  flex:1;
-  padding:13px 8px;
-  border-radius:10px;
-  border:1px solid #35445b;
-  background:#0d1727;
-  color:#cbd5e1;
-  font-size:14px;
-  cursor:pointer;
+  flex:1;padding:13px 9px;border-radius:10px;border:1px solid #3a4b63;
+  background:#0c1727;color:#cbd5e1;font-size:14px;cursor:pointer;
 }
-
-.toggle button.active{
-  background:#1d4ed8;
-  border-color:#3b82f6;
-  color:white;
-}
-
-.line{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:11px 0;
-  font-size:14px;
-}
-
-.line span{color:#aebbd0}
-.line strong{font-weight:600}
-
-hr{
-  border:0;
-  border-top:1px solid #35445b;
-  margin:12px 0;
-}
-
+.toggle button.active{background:#a93420;border-color:#d64a2d;color:#fff}
+.line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;font-size:14px}
+.line span{color:#b2bfd0}.line strong{font-weight:600;text-align:right}
+hr{border:0;border-top:1px solid #34445a;margin:12px 0}
 .result{
-  background:#102e2a;
-  border:1px solid #176b52;
-  border-radius:14px;
-  padding:18px;
-  margin-top:15px;
+  background:linear-gradient(135deg,#102e2a,#12352f);
+  border:1px solid #24745b;border-radius:15px;padding:19px;margin-top:15px;
 }
-
-.result small{color:#86cbb0}
-
-.total{
-  font-size:30px;
-  font-weight:750;
-  color:#4ade80;
-  margin-top:9px;
-  overflow-wrap:anywhere;
-}
-
+.result small{color:#9bd6bf}
+.total{font-size:clamp(28px,7vw,34px);font-weight:750;color:#62e49a;margin-top:9px;overflow-wrap:anywhere}
 button.action{
-  width:100%;
-  padding:14px;
-  border:0;
-  border-radius:10px;
-  background:#2563eb;
-  color:white;
-  font-size:15px;
-  font-weight:600;
-  cursor:pointer;
-  margin-top:12px;
+  width:100%;padding:14px;border:0;border-radius:11px;background:#c43b25;color:white;
+  font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;
 }
-
-button.reset{background:#29364a}
-button:active{opacity:.8}
-
-.note{
-  font-size:11px;
-  line-height:1.6;
-  color:#8493a8;
-  margin-top:15px;
+button.reset{background:#2a3a50;color:#e5edf7}
+button:active{opacity:.82}
+.note{font-size:11px;line-height:1.65;color:#8fa0b6;margin:16px 2px 0}
+.footer{text-align:center;color:#64748b;font-size:11px;margin:18px 0 0}
+@media(max-width:420px){
+  body{padding:20px 12px 32px}.brand img{height:90px}.card{padding:19px}
+  .header h1{font-size:25px}
 }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
-  <div class="header">
-    <h1>💱 Forex Calculator</h1>
-    <p>Currency to INR · GST · TCS</p>
+  <div class="brand">
+    <img src="assets/shubhlakshmi-logo.webp" alt="Shubhlakshmi logo">
   </div>
+  <header class="header">
+    <h1>Forex Calculator</h1>
+    <p>Currency conversion <span aria-hidden="true">·</span> GST <span aria-hidden="true">·</span> TCS</p>
+  </header>
 
-  <div class="card">
-
+  <main class="card">
     <label for="amount">Currency Amount</label>
-    <input id="amount" type="number" min="0"
-      step="any" value="0" placeholder="Enter amount">
+    <input id="amount" type="number" min="0" step="any" value="0" placeholder="Enter amount">
 
     <label for="rate">Exchange Rate (₹)</label>
-    <input id="rate" type="number" min="0"
-      step="any" value="0" placeholder="Enter exchange rate">
+    <input id="rate" type="number" min="0" step="any" value="0" placeholder="Enter exchange rate">
 
     <label>Transaction Type</label>
-
     <div class="toggle">
-      <button id="saleBtn" class="active"
-        onclick="setType('sale')">
-        Sale
-      </button>
-
-      <button id="purchaseBtn"
-        onclick="setType('purchase')">
-        Purchase
-      </button>
+      <button type="button" id="saleBtn" class="active" onclick="setType('sale')">Sale</button>
+      <button type="button" id="purchaseBtn" onclick="setType('purchase')">Purchase</button>
     </div>
 
     <div id="tcsSection">
-
       <label>TCS Calculation</label>
-
       <div class="toggle">
-        <button id="withTcs"
-          onclick="setTcs(true)">
-          With TCS (20%)
-        </button>
-
-        <button id="withoutTcs" class="active"
-          onclick="setTcs(false)">
-          Without TCS
-        </button>
+        <button type="button" id="withTcs" onclick="setTcs(true)">With TCS (20%)</button>
+        <button type="button" id="withoutTcs" class="active" onclick="setTcs(false)">Without TCS</button>
       </div>
-
     </div>
 
-    <div class="line">
-      <span>Currency converted to INR</span>
-      <strong id="base">₹0.00</strong>
-    </div>
-
-    <div class="line">
-      <span>GST</span>
-      <strong id="gst">₹45.00</strong>
-    </div>
-
-    <div class="line">
-      <span id="subtotalLabel">Amount + GST</span>
-      <strong id="subtotal">₹45.00</strong>
-    </div>
-
-    <div class="line" id="tcsRow">
-      <span>TCS (20%)</span>
-      <strong id="tcs">₹0.00</strong>
-    </div>
-
+    <div class="line"><span>Currency converted to INR</span><strong id="base">₹0.00</strong></div>
+    <div class="line"><span>GST</span><strong id="gst">₹45.00</strong></div>
+    <div class="line"><span id="subtotalLabel">Amount + GST</span><strong id="subtotal">₹45.00</strong></div>
+    <div class="line" id="tcsRow"><span>TCS (20%)</span><strong id="tcs">₹0.00</strong></div>
     <hr>
 
-    <div class="result">
+    <section class="result" aria-live="polite">
       <small id="resultHeading">FINAL PAYABLE AMOUNT</small>
-
       <div class="total" id="total">₹45</div>
+      <small id="modeLabel">Including GST · No TCS</small>
+    </section>
 
-      <small id="modeLabel">
-        Including GST · No TCS
-      </small>
-    </div>
-
-    <button class="action" onclick="copyResult()">
-      📋 Copy Calculation
-    </button>
-
-    <button class="action reset" onclick="resetCalc()">
-      ↻ Reset Calculator
-    </button>
+    <button type="button" class="action" onclick="copyResult()">Copy Calculation</button>
+    <button type="button" class="action reset" onclick="resetCalc()">↻ Reset Calculator</button>
 
     <p class="note">
-      GST: 0.18% on the first ₹1,00,000 and
-      0.09% on the remaining amount, with
-      minimum GST of ₹45.
-
-      Sale: GST is added. TCS is 20% on
-      amount including GST when enabled.
-
-      Purchase: GST is deducted. No TCS.
-
+      GST: 0.18% on the first ₹1,00,000 and 0.09% on the remaining amount, with minimum GST of ₹45.<br><br>
+      Sale: GST is added. TCS is 20% on amount including GST when enabled.<br>
+      Purchase: GST is deducted. No TCS.<br><br>
       Final amount is rounded to the nearest rupee.
     </p>
-
-  </div>
+  </main>
+  <div class="footer">Shubhlakshmi · Forex Calculator</div>
 </div>
 
 <script>
-
 let useTcs = false;
 let transactionType = "sale";
-
 const $ = id => document.getElementById(id);
 
-const fmt = n =>
-  "₹" + n.toLocaleString("en-IN", {
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  });
-
-const fmtFinal = n =>
-  "₹" + n.toLocaleString("en-IN", {
-    maximumFractionDigits:0
-  });
+const fmt = n => "₹" + n.toLocaleString("en-IN", {
+  minimumFractionDigits:2, maximumFractionDigits:2
+});
+const fmtFinal = n => "₹" + n.toLocaleString("en-IN", {
+  maximumFractionDigits:0
+});
 
 function setType(type){
-
   transactionType = type;
-
-  $("saleBtn").classList.toggle(
-    "active", type === "sale"
-  );
-
-  $("purchaseBtn").classList.toggle(
-    "active", type === "purchase"
-  );
-
+  $("saleBtn").classList.toggle("active", type === "sale");
+  $("purchaseBtn").classList.toggle("active", type === "purchase");
   const isSale = type === "sale";
-
-  $("tcsSection").style.display =
-    isSale ? "block" : "none";
-
-  $("tcsRow").style.display =
-    isSale ? "flex" : "none";
-
-  $("subtotalLabel").textContent =
-    isSale ? "Amount + GST" : "Amount - GST";
-
-  $("resultHeading").textContent =
-    isSale ? "FINAL PAYABLE AMOUNT" : "FINAL RECEIVABLE AMOUNT";
-
+  $("tcsSection").style.display = isSale ? "block" : "none";
+  $("tcsRow").style.display = isSale ? "flex" : "none";
+  $("subtotalLabel").textContent = isSale ? "Amount + GST" : "Amount - GST";
+  $("resultHeading").textContent = isSale ? "FINAL PAYABLE AMOUNT" : "FINAL RECEIVABLE AMOUNT";
   calculate();
 }
 
 function setTcs(enabled){
-
   useTcs = enabled;
-
-  $("withTcs").classList.toggle(
-    "active", enabled
-  );
-
-  $("withoutTcs").classList.toggle(
-    "active", !enabled
-  );
-
+  $("withTcs").classList.toggle("active", enabled);
+  $("withoutTcs").classList.toggle("active", !enabled);
   calculate();
 }
 
 function calculate(){
-
-  const amount = Math.max(
-    0, Number($("amount").value) || 0
-  );
-
-  const rate = Math.max(
-    0, Number($("rate").value) || 0
-  );
-
+  const amount = Math.max(0, Number($("amount").value) || 0);
+  const rate = Math.max(0, Number($("rate").value) || 0);
   const base = amount * rate;
-
-  const gstCalc = base <= 100000
-    ? base * 0.0018
-    : 180 + (base - 100000) * 0.0009;
-
+  const gstCalc = base <= 100000 ? base * 0.0018 : 180 + (base - 100000) * 0.0009;
   const gst = Math.max(45, gstCalc);
-
   const isSale = transactionType === "sale";
-
-  const subtotal = isSale
-    ? base + gst
-    : base - gst;
-
-  const tcs = isSale && useTcs
-    ? subtotal * 0.20
-    : 0;
-
-  const exactTotal = subtotal + tcs;
-
-  // Round final amount to nearest rupee
-  const total = Math.round(exactTotal);
+  const subtotal = isSale ? base + gst : base - gst;
+  const tcs = isSale && useTcs ? subtotal * 0.20 : 0;
+  const total = Math.round(subtotal + tcs);
 
   $("base").textContent = fmt(base);
   $("gst").textContent = fmt(gst);
   $("subtotal").textContent = fmt(subtotal);
   $("tcs").textContent = fmt(tcs);
   $("total").textContent = fmtFinal(total);
-
   $("modeLabel").textContent = isSale
-    ? (useTcs
-      ? "Including GST + TCS"
-      : "Including GST · No TCS")
+    ? (useTcs ? "Including GST + TCS" : "Including GST · No TCS")
     : "GST deducted · No TCS";
 }
 
 function resetCalc(){
-
   $("amount").value = 0;
   $("rate").value = 0;
-
   useTcs = false;
-
   $("withTcs").classList.remove("active");
   $("withoutTcs").classList.add("active");
-
   setType("sale");
 }
 
 function copyResult(){
-
-  const text = [
+  const resultText = [
     "Forex Calculation",
     "Transaction: " + transactionType.toUpperCase(),
     "Currency Amount: " + $("amount").value,
     "Exchange Rate: ₹" + $("rate").value,
     "Base: " + $("base").textContent,
     "GST: " + $("gst").textContent,
-    "TCS: " + (transactionType === "sale"
-      ? $("tcs").textContent : "Not Applicable"),
+    "Subtotal: " + $("subtotal").textContent,
+    "TCS: " + (transactionType === "sale" ? $("tcs").textContent : "Not Applicable"),
     "Final Amount: " + $("total").textContent
-  ].join("\n");
+  ].join("\\n");
 
-  if(navigator.clipboard && window.isSecureContext){
-
-    navigator.clipboard.writeText(text)
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(resultText)
       .then(() => alert("Calculation copied!"))
       .catch(() => alert("Unable to copy calculation."));
-
-  }else{
-
-    alert(text);
-
+  } else {
+    window.prompt("Copy your calculation:", resultText);
   }
 }
 
 $("amount").addEventListener("input", calculate);
 $("rate").addEventListener("input", calculate);
-
 calculate();
-
 </script>
-
 </body>
 </html>
